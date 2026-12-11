@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>WorkSpace</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="tasks.html">My Tasks</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html">Logout</a>
+    </div>
+
+    <div class="content">
+        <h1>My Profile</h1>
+        <p>Manage your personal information.</p>
+
+        <div class="profile-card">
+
+            <div class="profile-picture">
+                <img id="preview" src="https://placehold.co/100x100?text=Photo">
+            </div>
+
+            <input type="file" accept="image/*"
+                onchange="previewImage(event)">
+
+            <h2>Personal Details</h2>
+            <div class="detail"><span>Name</span></div>
+            <div class="detail"><span>Email</span></div>
+            <div class="detail"><span>Role</span></div>
+            <div class="detail"><span>Phone Number</span></div>
+
+        </div>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            document.getElementById("preview").src =
+                URL.createObjectURL(event.target.files[0]);
+        }
+    </script>
+
+</body>
+</html>
