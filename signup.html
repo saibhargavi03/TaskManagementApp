@@ -1,35 +1,38 @@
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>Task Management - Sign Up</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
-    <h1>TASK MANAGEMENT</h1>
-    <h2>Create Account</h2>
+<body class="login-page">
 
-    <form>
-        <label>Full Name:</label><br>
-        <input type="text" placeholder="Enter your name" required>
-        <br><br>
+    <div class="login-container">
 
-        <label>Email:</label><br>
-        <input type="email" placeholder="Enter your email" required>
-        <br><br>
+        <h1>TASK MANAGEMENT</h1>
+        <h2>Sign Up</h2>
 
-        <label>Password:</label><br>
-        <input type="password" placeholder="Create password" required>
-        <br><br>
+        <form>
+            <label>Name:</label>
+            <input type="text" placeholder="Enter your name" required>
 
-        <label>Confirm Password:</label><br>
-        <input type="password" placeholder="Confirm password" required>
-        <br><br>
+            <label>Email:</label>
+            <input type="email" placeholder="Enter your email" required>
 
-        <button type="submit">Sign Up</button>
-    </form>
+            <label>Password:</label>
+            <input type="password" placeholder="Create your password" required>
 
-    <p>Already have an account? <a href="index.html">Login</a></p>
+            <label>Confirm Password:</label>
+            <input type="password" placeholder="Confirm your password" required>
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <p>Already have an account? 
+            <a href="index.html">Login</a>
+        </p>
+
+    </div>
 
 </body>
 </html>

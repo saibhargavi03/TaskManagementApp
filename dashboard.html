@@ -4,56 +4,274 @@
 <head>
     <title>Task Management Dashboard</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            display: flex;
+            margin: 0;
+            padding: 20px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            min-height: 90vh;
+            background: #17365d;
+            border-radius: 12px;
+            padding: 25px 15px;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            color: white;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e2e8f0;
+            padding: 14px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #087f8c;
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+            padding: 15px 30px;
+        }
+
+        .content h1 {
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .welcome {
+            color: #68778a;
+        }
+
+        .cards {
+            display: flex;
+            gap: 18px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 130px;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid #087f8c;
+        }
+
+        .card:nth-child(2) {
+            border-top-color: #e59b39;
+        }
+
+        .card:nth-child(3) {
+            border-top-color: #3978d5;
+        }
+
+        .card:nth-child(4) {
+            border-top-color: #249b70;
+        }
+
+        .card p {
+            color: #68778a;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .card h2 {
+            color: #17365d;
+            font-size: 32px;
+            margin: 12px 0 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .panel h2 {
+            color: #17365d;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .pending {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .deadline {
+            padding: 15px;
+            margin: 12px 0;
+            background: #f1f5f9;
+            border-left: 4px solid #087f8c;
+            border-radius: 7px;
+        }
+
+        .deadline strong {
+            color: #17365d;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .content {
+                padding: 15px 5px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="sidebar">
         <h2>WorkSpace</h2>
-        <a href="dashboard.html">Dashboard</a>
+
+        <a href="dashboard.html" class="active">Dashboard</a>
         <a href="tasks.html">My Tasks</a>
         <a href="profile.html">Profile</a>
         <a href="index.html">Logout</a>
     </div>
 
     <div class="content">
-        <h1>Task Dashboard</h1>
-        <p>Welcome back! Manage your work here.</p>
+
+        <h1>Welcome to Your Dashboard!</h1>
+        <p class="welcome">Manage your tasks and track your team's progress.</p>
 
         <div class="cards">
-            <div class="card">Total Tasks <h2>3</h2></div>
-            <div class="card">Pending <h2>1</h2></div>
-            <div class="card">In Progress <h2>1</h2></div>
-            <div class="card">Completed <h2>1</h2></div>
+
+            <div class="card">
+                <p>Total Tasks</p>
+                <h2>03</h2>
+            </div>
+
+            <div class="card">
+                <p>Pending</p>
+                <h2>01</h2>
+            </div>
+
+            <div class="card">
+                <p>In Progress</p>
+                <h2>01</h2>
+            </div>
+
+            <div class="card">
+                <p>Completed</p>
+                <h2>01</h2>
+            </div>
+
         </div>
 
-        <h2>Recent Tasks</h2>
+        <div class="panel">
 
-        <table>
-            <tr>
-                <th>Task</th>
-                <th>Employee</th>
-                <th>Status</th>
-            </tr>
-            <tr>
-                <td>Website Design</td>
-                <td>Bhargavi</td>
-                <td>Completed</td>
-            </tr>
-            <tr>
-                <td>Login Page</td>
-                <td>Geetha</td>
-                <td>Pending</td>
-            </tr>
-            <tr>
-                <td>Testing</td>
-                <td>Trishitha</td>
-                <td>In Progress</td>
-            </tr>
-        </table>
+            <h2>Recent Tasks</h2>
 
-        <h2>Upcoming Deadlines</h2>
-        <p>Login Page - 15 December</p>
-        <p>Testing - 14 December</p>
+            <table>
+                <tr>
+                    <th>Task</th>
+                    <th>Employee</th>
+                    <th>Status</th>
+                </tr>
+
+                <tr>
+                    <td>Website Design</td>
+                    <td>Bhargavi</td>
+                    <td><span class="status completed">Completed</span></td>
+                </tr>
+
+                <tr>
+                    <td>Login Page</td>
+                    <td>Geetha</td>
+                    <td><span class="status pending">Pending</span></td>
+                </tr>
+
+                <tr>
+                    <td>Testing</td>
+                    <td>Trishitha</td>
+                    <td><span class="status progress">In Progress</span></td>
+                </tr>
+            </table>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Upcoming Deadlines</h2>
+
+            <div class="deadline">
+                <strong>Login Page</strong>
+                <p>Due Date: 15 December</p>
+            </div>
+
+            <div class="deadline">
+                <strong>Testing</strong>
+                <p>Due Date: 14 December</p>
+            </div>
+
+        </div>
+
     </div>
 
 </body>
