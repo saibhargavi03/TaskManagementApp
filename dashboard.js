@@ -1,4 +1,6 @@
 
+const API = "https://taskmanagement-backend-sj7b.onrender.com";
+
 const userId = sessionStorage.getItem("userId");
 const userRole = sessionStorage.getItem("userRole");
 
@@ -25,7 +27,6 @@ function showGreeting() {
 }
 
 function switchPortal() {
-
     document.getElementById("portalLabel").textContent =
         userRole + " Portal";
 
@@ -39,8 +40,8 @@ function switchPortal() {
 async function loadDashboard() {
 
     let url = userRole === "Admin"
-        ? "http://127.0.0.1:5000/tasks"
-        : `http://127.0.0.1:5000/tasks/${userId}`;
+        ? `${API}/tasks`
+        : `${API}/tasks/${userId}`;
 
     try {
         let response = await fetch(url);

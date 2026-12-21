@@ -1,11 +1,13 @@
 
+const API = "https://taskmanagement-backend-sj7b.onrender.com";
+
 function signup() {
 
     let name = document.getElementById("name").value;
     let email = document.getElementById("email").value;
     let password = document.getElementById("password").value;
 
-    fetch("http://127.0.0.1:5000/signup", {
+    fetch(`${API}/signup`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -26,13 +28,12 @@ function signup() {
     });
 }
 
-
 function login(selectedRole) {
 
     let email = document.getElementById("loginEmail").value;
     let password = document.getElementById("loginPassword").value;
 
-    fetch("http://127.0.0.1:5000/login", {
+    fetch(`${API}/login`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -69,12 +70,11 @@ function login(selectedRole) {
     });
 }
 
-
 function forgotPassword() {
 
     let email = document.getElementById("forgotEmail").value;
 
-    fetch("http://127.0.0.1:5000/forgot-password", {
+    fetch(`${API}/forgot-password`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

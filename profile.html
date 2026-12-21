@@ -275,6 +275,7 @@
     </script>
 
     <script>
+        const API = "https://taskmanagement-backend-sj7b.onrender.com";
         const userId = sessionStorage.getItem("userId");
 
         const fields = [
@@ -294,7 +295,7 @@
 
             try {
                 const response = await fetch(
-                    `http://127.0.0.1:5000/profile/${userId}`
+                    `${API}/profile/${userId}`
                 );
 
                 const data = await response.json();
@@ -354,7 +355,7 @@
 
             try {
                 const response = await fetch(
-                    `http://127.0.0.1:5000/profile/${userId}`,
+                    `${API}/profile/${userId}`,
                     {
                         method: "PUT",
                         headers: {

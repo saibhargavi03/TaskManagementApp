@@ -1,4 +1,6 @@
 
+const API = "https://taskmanagement-backend-sj7b.onrender.com";
+
 window.teamUserRole = sessionStorage.getItem("userRole");
 
 if (!sessionStorage.getItem("userId") || window.teamUserRole !== "Admin") {
@@ -12,7 +14,7 @@ async function loadTeamProgress() {
     teamMembers.innerHTML = "";
 
     try {
-        let response = await fetch("http://127.0.0.1:5000/tasks");
+        let response = await fetch(`${API}/tasks`);
 
         if (!response.ok) {
             throw new Error("Unable to fetch tasks");
