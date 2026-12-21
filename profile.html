@@ -4,44 +4,417 @@
 <head>
     <title>My Profile</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .content {
+            padding: 30px;
+        }
+
+        .profile-banner {
+            height: 180px;
+            background: linear-gradient(135deg, #172554);
+            border-radius: 15px;
+            position: relative;
+            margin-bottom: 100px;
+        }
+
+        .profile-avatar {
+            position: absolute;
+            left: 50%;
+            bottom: -65px;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .profile-avatar img {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            background: white;
+        }
+
+        .profile-heading {
+            text-align: center;
+            margin-top: 75px;
+            margin-bottom: 30px;
+        }
+
+        .profile-heading h2 {
+            margin-bottom: 8px;
+            color: #172554;
+        }
+
+        .profile-heading p {
+            color: #64748b;
+        }
+
+        .profile-details {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .profile-details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-details-header h2 {
+            color: #172554;
+        }
+
+        .edit-button {
+            background: #172554;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .profile-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 15px;
+            padding: 17px 5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-row label {
+            color: #475569;
+            font-weight: bold;
+        }
+
+        .profile-row input {
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: #172554;
+            background: transparent;
+            width: 100%;
+        }
+
+        .profile-row input:disabled {
+            opacity: 1;
+        }
+
+        .profile-row input:not(:disabled) {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            border-radius: 6px;
+            background: #f8fafc;
+        }
+
+        .photo-button {
+            display: inline-block;
+            margin-top: 8px;
+            background: #172554;
+            color: white;
+            border: 1px solid #172554;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .save-button {
+            background: #172554;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .cancel-button {
+            background: white;
+            color: #172554;
+            border: 1px solid #172554;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .profile-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="sidebar">
         <h2>WorkSpace</h2>
         <a href="dashboard.html">Dashboard</a>
         <a href="tasks.html">My Tasks</a>
+        <a href="daily-progress.html">Daily Progress</a>
+        <a href="team.html" id="teamLink">Team Progress</a>
         <a href="profile.html">Profile</a>
-        <a href="index.html">Logout</a>
+        <a href="index.html" onclick="sessionStorage.clear()">Logout</a>
     </div>
 
     <div class="content">
-        <h1>My Profile</h1>
-        <p>Manage your personal information.</p>
 
-        <div class="profile-card">
+        <h1>Profile</h1>
+        <p>View and manage your personal information.</p>
 
-            <div class="profile-picture">
-                <img id="preview" src="https://placehold.co/100x100?text=Photo">
+        <div class="profile-banner">
+
+            <div class="profile-avatar">
+                <img id="preview"
+                    src="https://placehold.co/125x125?text=Photo">
+
+                <br>
+
+                <label for="photoInput" class="photo-button">
+                    Choose Photo
+                </label>
+
+                <input type="file" id="photoInput"
+                    accept="image/*"
+                    onchange="previewImage(event)">
             </div>
 
-            <input type="file" accept="image/*"
-                onchange="previewImage(event)">
+        </div>
 
-            <h2>Personal Details</h2>
-            <div class="detail"><span>Name</span></div>
-            <div class="detail"><span>Email</span></div>
-            <div class="detail"><span>Role</span></div>
-            <div class="detail"><span>Phone Number</span></div>
+        <div class="profile-heading">
+            <h2 id="displayName">Your Name</h2>
+            <p id="displayRole">Your Role</p>
+        </div>
+
+        <div class="profile-details">
+
+            <div class="profile-details-header">
+                <h2>Profile Details</h2>
+
+                <button class="edit-button" id="editButton"
+                    onclick="editProfile()">Edit</button>
+            </div>
+
+            <div class="profile-row">
+                <label>Name</label>
+                <input type="text" id="profileName"
+                    placeholder="Your full name" disabled>
+            </div>
+
+            <div class="profile-row">
+                <label>Email</label>
+                <input type="email" id="profileEmail"
+                    placeholder="Your email address" disabled>
+            </div>
+
+            <div class="profile-row">
+                <label>Phone</label>
+                <input type="tel" id="profilePhone"
+                    placeholder="Enter phone number" disabled>
+            </div>
+
+            <div class="profile-row">
+                <label>Role</label>
+                <input type="text" id="profileRole"
+                    placeholder="Your role" disabled>
+            </div>
+
+            <div class="action-buttons" id="actionButtons" hidden>
+
+                <button class="cancel-button"
+                    onclick="cancelEdit()">Cancel</button>
+
+                <button class="save-button" id="saveButton"
+                    onclick="saveProfile()">Save Changes</button>
+
+            </div>
 
         </div>
+
     </div>
 
     <script>
-        function previewImage(event) {
-            document.getElementById("preview").src =
-                URL.createObjectURL(event.target.files[0]);
+        (function () {
+            const role = sessionStorage.getItem("userRole");
+
+            if (!sessionStorage.getItem("userId") || !role) {
+                alert("Please login first.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            if (role === "Employee") {
+                document.getElementById("teamLink").style.display = "none";
+            }
+        })();
+    </script>
+
+    <script>
+        const userId = sessionStorage.getItem("userId");
+
+        const fields = [
+            "profileName",
+            "profileEmail",
+            "profilePhone",
+            "profileRole"
+        ];
+
+        async function loadProfile() {
+
+            if (!userId) {
+                alert("Please login first.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://127.0.0.1:5000/profile/${userId}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                document.getElementById("profileName").value = data.name || "";
+                document.getElementById("profileEmail").value = data.email || "";
+                document.getElementById("profilePhone").value = data.phone || "";
+                document.getElementById("profileRole").value = data.role || "";
+
+                updateHeading();
+
+            } catch (error) {
+                alert("Unable to load profile: " + error.message);
+                console.error(error);
+            }
         }
+
+        function updateHeading() {
+
+            document.getElementById("displayName").textContent =
+                document.getElementById("profileName").value || "Your Name";
+
+            document.getElementById("displayRole").textContent =
+                document.getElementById("profileRole").value || "Your Role";
+        }
+
+        function editProfile() {
+
+            document.getElementById("profileName").disabled = false;
+            document.getElementById("profilePhone").disabled = false;
+
+            document.getElementById("actionButtons").hidden = false;
+            document.getElementById("editButton").hidden = true;
+        }
+
+        async function saveProfile() {
+
+            const name = document.getElementById("profileName").value.trim();
+            const phone = document.getElementById("profilePhone").value.trim();
+
+            if (!name) {
+                alert("Please enter your name.");
+                return;
+            }
+
+            if (phone && !/^[0-9]{10}$/.test(phone)) {
+                alert("Please enter a valid 10-digit phone number.");
+                return;
+            }
+
+            const saveButton = document.getElementById("saveButton");
+            saveButton.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `http://127.0.0.1:5000/profile/${userId}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            phone: phone || null
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                alert(data.message);
+
+                await loadProfile();
+
+                fields.forEach(function(id) {
+                    document.getElementById(id).disabled = true;
+                });
+
+                document.getElementById("actionButtons").hidden = true;
+                document.getElementById("editButton").hidden = false;
+
+            } catch (error) {
+                alert("Unable to update profile: " + error.message);
+                console.error(error);
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        async function cancelEdit() {
+
+            await loadProfile();
+
+            fields.forEach(function(id) {
+                document.getElementById(id).disabled = true;
+            });
+
+            document.getElementById("actionButtons").hidden = true;
+            document.getElementById("editButton").hidden = false;
+        }
+
+        function previewImage(event) {
+
+            const file = event.target.files[0];
+
+            if (file) {
+                document.getElementById("preview").src =
+                    URL.createObjectURL(file);
+            }
+        }
+
+        loadProfile();
     </script>
 
 </body>

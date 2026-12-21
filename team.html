@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Team Progress - Task Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>WorkSpace</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="tasks.html">My Tasks</a>
+        <a href="daily-progress.html">Daily Progress</a>
+        <a href="team.html" class="active">Team Progress</a>
+        <a href="profile.html">Profile</a>
+        <a href="index.html" onclick="sessionStorage.clear()">Logout</a>
+    </div>
+
+    <div class="content">
+
+        <h1>Team Progress</h1>
+        <p>Track your team's performance and project completion.</p>
+
+        <div class="project-progress">
+            <h2>Overall Project Progress</h2>
+
+            <div class="progress-circle">
+
+                <svg width="160" height="160">
+
+                    <circle cx="80" cy="80" r="65"
+                        fill="none"
+                        stroke="#dce5ee"
+                        stroke-width="10"/>
+
+                    <circle id="overallCircle" cx="80" cy="80" r="65"
+                        fill="none"
+                        stroke="#087f8c"
+                        stroke-width="10"
+                        stroke-dasharray="408.4"
+                        stroke-dashoffset="408.4"
+                        stroke-linecap="round"
+                        transform="rotate(-90 80 80)"/>
+
+                    <text id="overallProgress" x="80" y="86"
+                        text-anchor="middle"
+                        font-size="25"
+                        font-weight="bold"
+                        fill="#17365d">0%</text>
+
+                </svg>
+
+                <h3>Task Management Project</h3>
+                <p>Overall Completion</p>
+                <p>Completed Tasks: <span id="completedCount">0</span></p>
+                <p>Remaining Tasks: <span id="remainingCount">0</span></p>
+
+            </div>
+        </div>
+
+        <div class="team-performance">
+
+            <h2>Individual Team Performance</h2>
+
+            <div class="team-members" id="teamMembers"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const userId = sessionStorage.getItem("userId");
+        const userRole = sessionStorage.getItem("userRole");
+
+        if (!userId || !userRole) {
+            alert("Please login first.");
+            window.location.href = "index.html";
+        } else if (userRole !== "Admin") {
+            alert("Access denied! Admin only.");
+            window.location.href = "dashboard.html";
+        }
+    </script>
+
+    <script src="team.js"></script>
+
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,30 +10,48 @@
 
     <div class="login-container">
 
-        <h1>TASK MANAGEMENT</h1>
-        <h2>Sign Up</h2>
+        <div class="login-left">
 
-        <form>
-            <label>Name:</label>
-            <input type="text" placeholder="Enter your name" required>
+            <h1 class="app-name">TASK MANAGEMENT</h1>
+            <h2>Create Your Account</h2>
+            <p class="login-subtitle">Sign up to organize your work efficiently.</p>
 
-            <label>Email:</label>
-            <input type="email" placeholder="Enter your email" required>
+            <form onsubmit="event.preventDefault(); signup();">
 
-            <label>Password:</label>
-            <input type="password" placeholder="Create your password" required>
+                <label>Name:</label>
+                <input type="text" id="name"
+                       placeholder="Enter your name" required>
 
-            <label>Confirm Password:</label>
-            <input type="password" placeholder="Confirm your password" required>
+                <label>Email:</label>
+                <input type="email" id="email"
+                       placeholder="Enter your email" required>
 
-            <button type="submit">Sign Up</button>
-        </form>
+                <label>Password:</label>
+                <input type="password" id="password"
+                       placeholder="Create your password" required>
 
-        <p>Already have an account? 
-            <a href="index.html">Login</a>
-        </p>
+                <label>Confirm Password:</label>
+                <input type="password" id="confirmPassword"
+                       placeholder="Confirm your password" required>
+
+                <button type="submit">Create Account →</button>
+
+            </form>
+
+            <p class="signup-text">
+                Already have an account?
+                <a href="index.html">Login</a>
+            </p>
+
+        </div>
+
+
+        <div class="login-right">
+        </div>
 
     </div>
+
+    <script src="script.js"></script>
 
 </body>
 </html>

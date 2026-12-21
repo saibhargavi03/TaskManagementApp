@@ -48,7 +48,53 @@
         .content {
             flex: 1;
             min-width: 0;
-            padding: 15px 30px;
+            padding: 0 30px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 5px 15px;
+        }
+
+        .profile-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            color: #17365d;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .profile-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #17365d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .profile-avatar svg {
+            width: 25px;
+            height: 25px;
+            fill: none;
+            stroke: white;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .profile-link:hover .profile-avatar {
+            background: #087f8c;
+            transform: scale(1.05);
         }
 
         .content h1 {
@@ -58,6 +104,16 @@
 
         .welcome {
             color: #68778a;
+        }
+
+        .portal-label {
+            display: inline-block;
+            padding: 10px 18px;
+            margin: 15px 0;
+            background: #17365d;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
         }
 
         .cards {
@@ -187,39 +243,71 @@
 <body>
 
     <div class="sidebar">
+
         <h2>WorkSpace</h2>
 
         <a href="dashboard.html" class="active">Dashboard</a>
         <a href="tasks.html">My Tasks</a>
+        <a href="daily-progress.html">Daily Progress</a>
+        <a href="team.html" id="teamLink">Team Progress</a>
         <a href="profile.html">Profile</a>
-        <a href="index.html">Logout</a>
+        <a href="index.html" onclick="sessionStorage.clear()">Logout</a>
+
     </div>
 
     <div class="content">
 
-        <h1>Welcome to Your Dashboard!</h1>
-        <p class="welcome">Manage your tasks and track your team's progress.</p>
+        <div class="top-bar">
+
+            <a href="profile.html" class="profile-link">
+
+                <div class="profile-avatar">
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+                    </svg>
+
+                </div>
+
+                <span>Profile</span>
+
+            </a>
+
+        </div>
+
+        <h1 id="welcomeHeading">Welcome to Your Dashboard!</h1>
+
+        <h2 id="greeting">Good Morning!</h2>
+
+        <p class="welcome">
+            Manage your tasks and track your progress.
+        </p>
+
+        <div class="portal-label" id="portalLabel">
+            Loading Portal...
+        </div>
 
         <div class="cards">
 
             <div class="card">
                 <p>Total Tasks</p>
-                <h2>03</h2>
+                <h2 id="totalTasks">0</h2>
             </div>
 
             <div class="card">
                 <p>Pending</p>
-                <h2>01</h2>
+                <h2 id="pendingTasks">0</h2>
             </div>
 
             <div class="card">
                 <p>In Progress</p>
-                <h2>01</h2>
+                <h2 id="progressTasks">0</h2>
             </div>
 
             <div class="card">
                 <p>Completed</p>
-                <h2>01</h2>
+                <h2 id="completedTasks">0</h2>
             </div>
 
         </div>
@@ -229,29 +317,21 @@
             <h2>Recent Tasks</h2>
 
             <table>
-                <tr>
-                    <th>Task</th>
-                    <th>Employee</th>
-                    <th>Status</th>
-                </tr>
 
-                <tr>
-                    <td>Website Design</td>
-                    <td>Bhargavi</td>
-                    <td><span class="status completed">Completed</span></td>
-                </tr>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Employee</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
 
-                <tr>
-                    <td>Login Page</td>
-                    <td>Geetha</td>
-                    <td><span class="status pending">Pending</span></td>
-                </tr>
+                <tbody id="recentTasks">
+                    <tr>
+                        <td colspan="3">No tasks available.</td>
+                    </tr>
+                </tbody>
 
-                <tr>
-                    <td>Testing</td>
-                    <td>Trishitha</td>
-                    <td><span class="status progress">In Progress</span></td>
-                </tr>
             </table>
 
         </div>
@@ -260,19 +340,30 @@
 
             <h2>Upcoming Deadlines</h2>
 
-            <div class="deadline">
-                <strong>Login Page</strong>
-                <p>Due Date: 15 December</p>
-            </div>
-
-            <div class="deadline">
-                <strong>Testing</strong>
-                <p>Due Date: 14 December</p>
+            <div id="upcomingDeadlines">
+                No upcoming deadlines.
             </div>
 
         </div>
 
     </div>
+
+    <script>
+        const role = sessionStorage.getItem("userRole");
+
+        if (!role) {
+            window.location.href = "index.html";
+        }
+
+        document.getElementById("portalLabel").textContent =
+            role === "Admin" ? "Admin Portal" : "Employee Portal";
+
+        if (role !== "Admin") {
+            document.getElementById("teamLink").style.display = "none";
+        }
+    </script>
+
+    <script src="dashboard.js"></script>
 
 </body>
 </html>

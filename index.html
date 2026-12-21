@@ -2,29 +2,45 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Task Management - Login</title>
+    <title>Task Management - Choose Portal</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="login-page">
 
     <div class="login-container">
 
-        <h1>TASK MANAGEMENT</h1>
-        <h2>Login</h2>
+        <div class="login-left">
 
-        <form>
-            <label>Email:</label>
-            <input type="email" placeholder="Enter your email" required>
+            <h1 class="app-name">TASK MANAGEMENT</h1>
 
-            <label>Password:</label>
-            <input type="password" placeholder="Enter your password" required>
+            <h2>Welcome!</h2>
 
-            <button type="submit">Login</button>
-        </form>
+            <p class="login-subtitle">
+                Please select your portal to continue.
+            </p>
 
-        <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+            <button type="button"
+                onclick="window.location.href='admin-login.html'">
+                Admin Login →
+            </button>
 
-        <a href="forgot.html">Forgot Password?</a>
+            <br><br>
+
+            <button type="button"
+                onclick="window.location.href='employee-login.html'">
+                Employee Login →
+            </button>
+
+            <p class="signup-text">
+                Don't have an account?
+                <a href="signup.html">Sign Up</a>
+            </p>
+
+        </div>
+
+        <div class="login-right">
+        </div>
 
     </div>
 

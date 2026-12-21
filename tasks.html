@@ -4,15 +4,71 @@
 <head>
     <title>Task Centre</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .task-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        .task-form input,
+        .task-form select {
+            padding: 12px;
+            margin: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .task-form button {
+            padding: 12px 20px;
+            background: #087f8c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 7px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 7px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 7px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="sidebar">
         <h2>WorkSpace</h2>
         <a href="dashboard.html">Dashboard</a>
         <a href="tasks.html">My Tasks</a>
+        <a href="daily-progress.html">Daily Progress</a>
+        <a href="team.html" id="teamLink">Team Progress</a>
         <a href="profile.html">Profile</a>
-        <a href="index.html">Logout</a>
+        <a href="index.html" onclick="sessionStorage.clear()">Logout</a>
     </div>
 
     <div class="content">
@@ -21,69 +77,90 @@
         <p>Manage and track all your assigned work.</p>
 
         <div class="cards">
-            <div class="card">All Tasks <h2>06</h2></div>
-            <div class="card">Pending <h2>02</h2></div>
-            <div class="card">In Progress <h2>02</h2></div>
-            <div class="card">Completed <h2>02</h2></div>
+            <div class="card">All Tasks <h2 id="totalTasks">0</h2></div>
+            <div class="card">Pending <h2 id="pendingTasks">0</h2></div>
+            <div class="card">In Progress <h2 id="progressTasks">0</h2></div>
+            <div class="card">Completed <h2 id="completedTasks">0</h2></div>
+        </div>
+
+        <div class="task-form">
+            <h2>Create New Task</h2>
+
+            <input type="text" id="taskName" placeholder="Task Name">
+
+            <select id="assignedBy">
+                <option value="">Select Assigned By</option>
+                <option value="Admin">Admin</option>
+                <option value="Manager">Manager</option>
+            </select>
+
+            <select id="assignedTo">
+                <option value="">Loading employees...</option>
+            </select>
+
+            <select id="priority">
+                <option value="">Select Priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+            </select>
+
+            <input type="date" id="deadline">
+
+            <select id="status">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <button onclick="addTask()">Add Task</button>
         </div>
 
         <div class="task-panel">
             <h2>Assigned Work</h2>
 
             <table>
-                <tr>
-                    <th>Task Name</th>
-                    <th>Assigned By</th>
-                    <th>Priority</th>
-                    <th>Deadline</th>
-                    <th>Status</th>
-                </tr>
+                <thead>
+                    <tr>
+                        <th>Task Name</th>
+                        <th>Assigned By</th>
+                        <th>Employee</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
 
-                <tr>
-                    <td>website designing</td>
-                    <td>Manager</td>
-                    <td>Medium</td>
-                    <td>15 Dec</td>
-                    <td><span class="medium">Completed</span></td>
-                </tr>
-
-                <tr>
-                    <td>Code Review</td>
-                    <td>Manager</td>
-                    <td>High</td>
-                    <td>18 Dec</td>
-                    <td><span class="medium">In Progress</span></td>
-                </tr>
-
-                <tr>
-                    <td>Employee Details</td>
-                    <td>Admin</td>
-                    <td>Medium</td>
-                    <td>20 Dec</td>
-                    <td><span class="low">Pending</span></td>
-                </tr>
-
-                <tr>
-                    <td>Testing</td>
-                    <td>Manager</td>
-                    <td>High</td>
-                    <td>22 Dec</td>
-                    <td><span class="high">In Progress</span></td>
-                </tr>
-
-                <tr>
-                    <td>Application Review</td>
-                    <td>Admin</td>
-                    <td>Low</td>
-                    <td>24 Dec</td>
-                    <td><span class="low">Pending</span></td>
-                </tr>
+                <tbody id="taskTable">
+                    <tr>
+                        <td colspan="6">No tasks available.</td>
+                    </tr>
+                </tbody>
             </table>
         </div>
 
         <a href="dashboard.html">← Back to Dashboard</a>
 
     </div>
+
+    <script>
+        (function () {
+            const role = sessionStorage.getItem("userRole");
+
+            if (!sessionStorage.getItem("userId") || !role) {
+                alert("Please login first.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            if (role === "Employee") {
+                document.getElementById("teamLink").style.display = "none";
+            }
+        })();
+    </script>
+
+    <script src="tasks.js"></script>
 
 </body>
 </html>
