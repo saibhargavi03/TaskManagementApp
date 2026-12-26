@@ -11,7 +11,38 @@ if (!userId || !userRole) {
 
 let tasks = [];
 
+async function fetchWithRetry(url) {
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+
+        try {
+            let response = await fetch(url);
+
+            if ([502, 503, 504].includes(response.status)) {
+
+                if (attempt === 3) {
+                    throw new Error("Server is busy. Please try again in a moment.");
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                continue;
+            }
+
+            return response;
+
+        } catch (error) {
+
+            if (attempt === 3) {
+                throw new Error("Server is busy. Please try again in a moment.");
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+}
+
 function showGreeting() {
+
     let hour = new Date().getHours();
     let greeting = "";
 
@@ -27,6 +58,7 @@ function showGreeting() {
 }
 
 function switchPortal() {
+
     document.getElementById("portalLabel").textContent =
         userRole + " Portal";
 
@@ -44,7 +76,8 @@ async function loadDashboard() {
         : `${API}/tasks/${userId}`;
 
     try {
-        let response = await fetch(url);
+
+        let response = await fetchWithRetry(url);
 
         if (!response.ok) {
             throw new Error("Unable to fetch tasks.");
@@ -102,17 +135,18 @@ async function loadDashboard() {
 
         deadlineContainer.innerHTML = "";
 
-        let today = new Date().toLocaleDateString("en-CA");
+        console.log("All task statuses:", tasks.map(task => task.status));
 
         let upcomingTasks = tasks
             .filter(task =>
-                task.due_date &&
-                task.due_date >= today &&
-                task.status !== "Completed"
+                task.status === "Pending" ||
+                task.status === "In Progress"
             )
             .sort((a, b) =>
-                a.due_date.localeCompare(b.due_date)
+                (a.due_date || "").localeCompare(b.due_date || "")
             );
+
+        console.log("Tasks selected for deadlines:", upcomingTasks);
 
         if (upcomingTasks.length === 0) {
             deadlineContainer.textContent = "No upcoming deadlines.";
@@ -123,14 +157,16 @@ async function loadDashboard() {
             deadlineContainer.innerHTML += `
                 <div class="deadline">
                     <strong>${task.title}</strong>
-                    <p>Due Date: ${task.due_date}</p>
+                    <p>Due Date: ${task.due_date || "Not assigned"}</p>
+                    <p>Status: ${task.status}</p>
                 </div>
             `;
         });
 
     } catch (error) {
+
         console.log(error);
-        alert("Unable to load dashboard tasks.");
+        alert(error.message);
     }
 }
 

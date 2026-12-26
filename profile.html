@@ -188,7 +188,6 @@
         <p>View and manage your personal information.</p>
 
         <div class="profile-banner">
-
             <div class="profile-avatar">
                 <img id="preview"
                     src="https://placehold.co/125x125?text=Photo">
@@ -203,7 +202,6 @@
                     accept="image/*"
                     onchange="previewImage(event)">
             </div>
-
         </div>
 
         <div class="profile-heading">
@@ -285,6 +283,52 @@
             "profileRole"
         ];
 
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function fetchWithRetry(url) {
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+
+                let response;
+
+                try {
+                    response = await fetch(url);
+                } catch (error) {
+                    if (attempt === 3) {
+                        throw new Error("Unable to connect to the server. Please try again.");
+                    }
+
+                    await wait(2000);
+                    continue;
+                }
+
+                if ([502, 503, 504].includes(response.status)) {
+
+                    if (attempt === 3) {
+                        throw new Error("Server is temporarily busy. Please try again later.");
+                    }
+
+                    await wait(2000);
+                    continue;
+                }
+
+                return response;
+            }
+        }
+
+        async function readResponse(response) {
+
+            const result = await response.text();
+
+            try {
+                return JSON.parse(result);
+            } catch {
+                throw new Error("Server returned an unexpected response. Please try again.");
+            }
+        }
+
         async function loadProfile() {
 
             if (!userId) {
@@ -294,14 +338,14 @@
             }
 
             try {
-                const response = await fetch(
+                const response = await fetchWithRetry(
                     `${API}/profile/${userId}`
                 );
 
-                const data = await response.json();
+                const data = await readResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(data.message);
+                    throw new Error(data.message || "Unable to load profile.");
                 }
 
                 document.getElementById("profileName").value = data.name || "";
@@ -368,13 +412,13 @@
                     }
                 );
 
-                const data = await response.json();
+                const data = await readResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(data.message);
+                    throw new Error(data.message || "Unable to update profile.");
                 }
 
-                alert(data.message);
+                alert(data.message || "Profile updated successfully.");
 
                 await loadProfile();
 

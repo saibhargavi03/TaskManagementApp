@@ -1,6 +1,7 @@
 
 from flask import Flask, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.exceptions import HTTPException
 import psycopg2
 from psycopg2 import errors
 from dotenv import load_dotenv
@@ -19,15 +20,19 @@ def get_db_connection():
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         host=os.getenv("DB_HOST"),
-        port=os.getenv("DB_PORT")
+        port=os.getenv("DB_PORT"),
+        connect_timeout=10
     )
 
 
 def db_query(sql, values=(), fetch=False, one=False):
-    conn = get_db_connection()
-    cur = conn.cursor()
+    conn = None
+    cur = None
 
     try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+
         cur.execute(sql, values)
 
         if fetch:
@@ -36,9 +41,30 @@ def db_query(sql, values=(), fetch=False, one=False):
         conn.commit()
         return cur.rowcount
 
+    except Exception:
+        if conn:
+            conn.rollback()
+        raise
+
     finally:
-        cur.close()
-        conn.close()
+        if cur:
+            cur.close()
+
+        if conn:
+            conn.close()
+
+
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    return jsonify({"message": error.description}), error.code
+
+
+@app.errorhandler(Exception)
+def handle_server_error(error):
+    app.logger.exception("Server error")
+    return jsonify({
+        "message": "Something went wrong on the server. Please try again."
+    }), 500
 
 
 @app.route("/")
@@ -52,13 +78,18 @@ def test_db():
         conn = get_db_connection()
         conn.close()
         return "Database connected successfully!"
-    except Exception as e:
-        return str(e), 500
+
+    except Exception:
+        app.logger.exception("Database connection failed")
+        return jsonify({
+            "message": "Unable to connect to the database."
+        }), 500
 
 
 @app.route("/signup", methods=["POST"])
 def signup():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+
     name = data.get("name")
     email = data.get("email")
     password = data.get("password")
@@ -76,13 +107,15 @@ def signup():
     except errors.UniqueViolation:
         return "Email already exists!", 409
 
-    except Exception as e:
-        return str(e), 500
+    except Exception:
+        app.logger.exception("Signup failed")
+        return "Unable to complete signup. Please try again.", 500
 
 
 @app.route("/login", methods=["POST"])
 def login():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+
     email = data.get("email")
     password = data.get("password")
 
@@ -91,7 +124,7 @@ def login():
         (email,), fetch=True, one=True
     )
 
-    if not user or not check_password_hash(user[3], password):
+    if not user or not password or not check_password_hash(user[3], password):
         return "Invalid email or password!", 401
 
     return jsonify({
@@ -106,7 +139,7 @@ def login():
 
 @app.route("/forgot-password", methods=["POST"])
 def forgot_password():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     user = db_query(
         "SELECT id FROM users WHERE email = %s",
@@ -140,7 +173,7 @@ def get_profile(user_id):
 
 @app.route("/profile/<int:user_id>", methods=["PUT"])
 def update_profile(user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     if not data.get("name"):
         return {"message": "Name is required!"}, 400
@@ -170,10 +203,8 @@ def get_employees():
     })
 
 
-# ADMIN: View all tasks
 @app.route("/tasks", methods=["GET"])
 def get_all_tasks():
-
     tasks = db_query("""
         SELECT
             t.id,
@@ -207,7 +238,6 @@ def get_all_tasks():
     })
 
 
-# EMPLOYEE: View assigned tasks
 @app.route("/tasks/<int:employee_id>", methods=["GET"])
 def get_employee_tasks(employee_id):
     tasks = db_query("""
@@ -231,10 +261,9 @@ def get_employee_tasks(employee_id):
     })
 
 
-# ADMIN: Create a task
 @app.route("/tasks", methods=["POST"])
 def add_task():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     admin_id = data.get("assigned_by")
     title = data.get("title")
@@ -272,10 +301,9 @@ def add_task():
     return {"message": "Task added successfully!"}, 201
 
 
-# ADMIN: Edit task / EMPLOYEE: Update status only
 @app.route("/tasks/<int:task_id>", methods=["PUT"])
 def update_task(task_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     user_id = data.get("user_id")
 
     role = db_query(
@@ -287,7 +315,6 @@ def update_task(task_id):
         return {"message": "User not found!"}, 404
 
     if role[0] == "Admin":
-
         employee = db_query(
             "SELECT id FROM users WHERE id = %s AND role = 'Employee'",
             (data.get("assigned_to"),), fetch=True, one=True
@@ -325,10 +352,9 @@ def update_task(task_id):
     return {"message": "Task updated successfully!"}
 
 
-# ADMIN: Delete a task
 @app.route("/tasks/<int:task_id>", methods=["DELETE"])
 def delete_task(task_id):
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     admin_id = data.get("user_id")
 
     admin = db_query(
@@ -350,10 +376,9 @@ def delete_task(task_id):
     return {"message": "Task deleted successfully!"}
 
 
-# EMPLOYEE: Submit daily work progress
 @app.route("/daily-progress", methods=["POST"])
 def add_daily_progress():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     employee_id = data.get("employee_id")
     task_id = data.get("task_id")
@@ -389,11 +414,11 @@ def add_daily_progress():
     except errors.UniqueViolation:
         return {"message": "Report already submitted today!"}, 409
 
-    except Exception as e:
-        return {"message": str(e)}, 500
+    except Exception:
+        app.logger.exception("Daily progress submission failed")
+        return {"message": "Unable to submit report. Please try again."}, 500
 
 
-# EMPLOYEE: View own daily reports
 @app.route("/daily-progress/<int:employee_id>")
 def get_daily_progress(employee_id):
     user = db_query(
@@ -423,7 +448,6 @@ def get_daily_progress(employee_id):
     })
 
 
-# ADMIN: View all employee reports
 @app.route("/admin/daily-progress/<int:admin_id>")
 def get_all_daily_progress(admin_id):
     admin = db_query(

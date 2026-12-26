@@ -8,19 +8,52 @@ if (!sessionStorage.getItem("userId") || window.teamUserRole !== "Admin") {
     window.location.href = "dashboard.html";
 }
 
+async function fetchWithRetry(url) {
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+
+        try {
+            let response = await fetch(url);
+
+            if ([502, 503, 504].includes(response.status)) {
+
+                if (attempt === 3) {
+                    throw new Error("Server is busy. Please try again.");
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                continue;
+            }
+
+            return response;
+
+        } catch (error) {
+
+            if (attempt === 3) {
+                throw new Error("Server connection failed. Please try again.");
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+}
+
 async function loadTeamProgress() {
 
     let teamMembers = document.getElementById("teamMembers");
+
     teamMembers.innerHTML = "";
 
     try {
-        let response = await fetch(`${API}/tasks`);
+
+        let response = await fetchWithRetry(`${API}/tasks`);
 
         if (!response.ok) {
-            throw new Error("Unable to fetch tasks");
+            throw new Error("Unable to fetch tasks.");
         }
 
         let data = await response.json();
+
         let tasks = data.tasks || [];
 
         console.log("Team tasks:", tasks);
@@ -52,6 +85,7 @@ async function loadTeamProgress() {
             remainingTasks;
 
         let circle = document.getElementById("overallCircle");
+
         let circumference = 408.4;
 
         circle.setAttribute(
@@ -62,6 +96,7 @@ async function loadTeamProgress() {
         let members = {};
 
         tasks.forEach(function(task) {
+
             let name = task.employee;
 
             if (!name) return;
@@ -81,6 +116,7 @@ async function loadTeamProgress() {
         for (let name in members) {
 
             let memberTasks = members[name];
+
             let total = memberTasks.length;
 
             let completed = memberTasks.filter(
@@ -100,6 +136,7 @@ async function loadTeamProgress() {
             );
 
             let circumference = 326.7;
+
             let offset = circumference - (progress / 100) * circumference;
 
             teamMembers.innerHTML += `
@@ -131,8 +168,10 @@ async function loadTeamProgress() {
         }
 
     } catch (error) {
+
         console.log("Team Progress Error:", error);
-        teamMembers.innerHTML = "Unable to load team progress.";
+
+        teamMembers.innerHTML = error.message;
     }
 }
 
