@@ -1,5 +1,5 @@
 
-const API = "https://https://task-management-app-five-pi.vercel.app";
+const API = "https://task-management-app-five-pi.vercel.app";
 
 const userId = sessionStorage.getItem("userId");
 const userRole = sessionStorage.getItem("userRole");

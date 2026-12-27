@@ -1,5 +1,4 @@
-
-const API = "https://https://task-management-app-five-pi.vercel.app";
+const API = "https://task-management-app-five-pi.vercel.app";
 
 window.teamUserRole = sessionStorage.getItem("userRole");
 

@@ -6,7 +6,7 @@ if (!userId) {
     window.location.href = "index.html";
 }
 
-const API = "https://https://task-management-app-five-pi.vercel.app";
+const API = "https://task-management-app-five-pi.vercel.app";
 
 let userRole = "";
 
