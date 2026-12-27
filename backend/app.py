@@ -1,4 +1,3 @@
-
 from flask import Flask, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
@@ -365,15 +364,43 @@ def delete_task(task_id):
     if not admin or admin[0] != "Admin":
         return {"message": "Admin access only!"}, 403
 
-    result = db_query(
-        "DELETE FROM tasks WHERE id = %s",
-        (task_id,)
-    )
+    conn = None
+    cur = None
 
-    if result == 0:
-        return {"message": "Task not found!"}, 404
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
 
-    return {"message": "Task deleted successfully!"}
+        cur.execute(
+            "DELETE FROM daily_progress WHERE task_id = %s",
+            (task_id,)
+        )
+
+        cur.execute(
+            "DELETE FROM tasks WHERE id = %s",
+            (task_id,)
+        )
+
+        if cur.rowcount == 0:
+            conn.rollback()
+            return {"message": "Task not found!"}, 404
+
+        conn.commit()
+
+        return {"message": "Task deleted successfully!"}
+
+    except Exception:
+        if conn:
+            conn.rollback()
+
+        app.logger.exception("Task deletion failed")
+        return {"message": "Unable to delete task. Please try again."}, 500
+
+    finally:
+        if cur:
+            cur.close()
+        if conn:
+            conn.close()
 
 
 @app.route("/daily-progress", methods=["POST"])

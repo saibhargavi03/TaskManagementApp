@@ -1,4 +1,3 @@
-
 const API = "https://task-management-app-five-pi.vercel.app";
 
 const userId = sessionStorage.getItem("userId");
@@ -153,7 +152,6 @@ async function addTask() {
 function displayTasks() {
 
     const table = document.getElementById("taskTable");
-
     table.innerHTML = "";
 
     if (!tasks.length) {
@@ -264,10 +262,7 @@ async function deleteTask(id) {
             data = JSON.parse(result);
         } catch {
             console.log("Non-JSON server response:", result);
-
-            throw new Error(
-                "Server returned an unexpected response. Status: " + response.status
-            );
+            throw new Error("Server returned an unexpected response. Status: " + response.status);
         }
 
         if (!response.ok) {
@@ -279,9 +274,7 @@ async function deleteTask(id) {
         await loadTasks();
 
     } catch (error) {
-
         console.log("Delete error:", error);
-
         alert(error.message || "Unable to delete task. Please try again.");
     }
 }
@@ -314,21 +307,23 @@ async function startPage() {
 
     if (userRole === "Admin") {
 
-        await loadEmployees();
-
         document.querySelector(".task-form").style.display = "block";
 
         const assignedBy = document.getElementById("assignedBy");
-
         assignedBy.value = "Admin";
         assignedBy.disabled = true;
+
+        await Promise.all([
+            loadEmployees(),
+            loadTasks()
+        ]);
 
     } else {
 
         document.querySelector(".task-form").style.display = "none";
-    }
 
-    loadTasks();
+        await loadTasks();
+    }
 }
 
 startPage();
