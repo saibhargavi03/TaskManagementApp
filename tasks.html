@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,6 +18,15 @@
             margin: 8px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
+        }
+
+        .assigned-by {
+            display: inline-block;
+            padding: 12px;
+            margin: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #f8fafc;
         }
 
         .task-form button {
@@ -88,11 +96,9 @@
 
             <input type="text" id="taskName" placeholder="Task Name">
 
-            <select id="assignedBy">
-                <option value="">Select Assigned By</option>
-                <option value="Admin">Admin</option>
-                <option value="Manager">Manager</option>
-            </select>
+            <label class="assigned-by">Assigned By</label>
+            <span>Admin</span>
+            <input type="hidden" id="assignedBy" value="Admin">
 
             <select id="assignedTo">
                 <option value="">Loading employees...</option>

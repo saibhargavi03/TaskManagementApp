@@ -282,7 +282,7 @@ async function deleteTask(id) {
 function clearForm() {
 
     document.getElementById("taskName").value = "";
-    document.getElementById("assignedBy").value = "";
+    document.getElementById("assignedBy").value = "Admin";
     document.getElementById("assignedTo").value = "";
     document.getElementById("priority").value = "";
     document.getElementById("deadline").value = "";
@@ -309,9 +309,7 @@ async function startPage() {
 
         document.querySelector(".task-form").style.display = "block";
 
-        const assignedBy = document.getElementById("assignedBy");
-        assignedBy.value = "Admin";
-        assignedBy.disabled = true;
+        document.getElementById("assignedBy").value = "Admin";
 
         await Promise.all([
             loadEmployees(),
